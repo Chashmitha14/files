@@ -147,12 +147,38 @@ def logged_in(request: Request) -> bool:
     return request.session.get("user") == ADMIN_USER
 
 
+def login_page(error: str = "") -> HTMLResponse:
+    """A centered, nicer-looking login card (its own full page)."""
+    err = f"<p class='err'>{e(error)}</p>" if error else ""
+    return HTMLResponse(f"""<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ExpenseDesk - Login</title>
+<style>
+ body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+      font-family:system-ui,sans-serif;background:linear-gradient(135deg,#4f46e5,#9333ea)}}
+ .card{{background:#fff;padding:36px 32px;border-radius:16px;width:320px;
+       box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center}}
+ .logo{{font-size:42px}} h1{{margin:6px 0 4px;font-size:24px}}
+ .sub{{color:#666;margin:0 0 20px;font-size:14px}}
+ input{{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;
+       box-sizing:border-box;font-size:15px}}
+ input:focus{{outline:2px solid #4f46e5;border-color:transparent}}
+ button{{width:100%;padding:12px;margin-top:10px;border:0;border-radius:8px;
+        background:#4f46e5;color:#fff;font-size:16px;cursor:pointer}}
+ button:hover{{background:#4338ca}} .err{{color:#c00;font-size:14px;margin:0 0 8px}}
+</style></head><body><div class="card">
+ <div class="logo">🧾</div><h1>ExpenseDesk</h1>
+ <p class="sub">Receipts in. Reimbursements out.</p>{err}
+ <form method="post">
+  <input name="username" placeholder="Username" required autofocus>
+  <input name="password" type="password" placeholder="Password" required>
+  <button>Log in</button></form>
+</div></body></html>""")
+
+
 @app.get("/login", response_class=HTMLResponse)
 def login_form():
-    return page("""<form method="post">
-      <input name="username" placeholder="Username">
-      <input name="password" type="password" placeholder="Password">
-      <button>Log in</button></form>""")
+    return login_page()
 
 
 @app.post("/login")
@@ -160,7 +186,7 @@ def login(request: Request, username: str = Form(), password: str = Form()):
     if username == ADMIN_USER and password == ADMIN_PASS:
         request.session["user"] = username
         return RedirectResponse("/", status_code=303)
-    return page("<p>Wrong login. <a href='/login'>Try again</a></p>")
+    return login_page("Wrong username or password")
 
 
 @app.get("/logout")
